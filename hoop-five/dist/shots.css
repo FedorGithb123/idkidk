@@ -1,0 +1,21 @@
+.shot-replay{margin-top:20px;border:1px solid #39432f;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse at 85% 40%,#273b20,#141b12 70%);animation:shot-enter .25s ease-out}
+.shot-missed{border-color:#594036;background:radial-gradient(ellipse at 85% 40%,#39271f,#191610 70%)}
+.shot-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:linear-gradient(120deg,#202a27,#111b21);border-bottom:1px solid #ffffff12;font:700 13px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:1.2px;color:#c6cebb}
+.shot-identity{display:flex;align-items:center;gap:12px;min-width:0}.shot-identity>div{display:flex;flex-direction:column;gap:3px}.shot-identity strong{font-size:23px;line-height:1.1;letter-spacing:.4px;color:#f5f3e9}.shot-identity small{font:500 9px 'DM Sans',sans-serif;letter-spacing:1.3px;color:#9faeaa}.shot-identity span{font-size:11px;color:#b7c5b9}.shot-portrait{width:52px;height:65px;flex-shrink:0;border:1px solid #ffffff24;border-radius:10px;box-shadow:0 3px 12px #0005}
+.shot-caption b{color:#a4ee79;font-size:11px;white-space:nowrap;padding:7px 9px;background:#a4ee7912;border:1px solid #a4ee7929;border-radius:5px}.shot-missed .shot-caption b{color:#ed8269;background:#ed826912;border-color:#ed826929}
+@media(max-width:480px){.shot-caption{padding:10px;gap:6px}.shot-identity{gap:8px}.shot-identity strong{font-size:19px}.shot-identity small{font-size:8px;letter-spacing:.6px}.shot-caption b{font-size:9px;letter-spacing:.3px;padding:6px}.shot-portrait{width:42px;height:53px}}
+.shot-court{display:block;width:100%;max-height:340px;overflow:hidden}
+.shot-athlete{transform-origin:-18px 115px;animation:shot-jump .75s ease-in-out both}
+@keyframes shot-jump{0%{transform:translateY(7px) rotate(-3deg)}25%{transform:translateY(-7px) rotate(2deg)}65%{transform:translateY(-2px) rotate(0)}100%{transform:translateY(0) rotate(0)}}
+.shot-ball{transform:none}.shot-flash{transform-origin:335px 102px;opacity:0;}
+.shot-verdict{font:800 32px 'Barlow Condensed',sans-serif;letter-spacing:3px;opacity:0;}
+.shot-made .shot-net{transform-origin:335px 102px}.shot-landed.shot-made .shot-net{animation:shot-net .35s ease-out}
+.shot-missed .shot-rim{transform-origin:335px 101px}.shot-landed.shot-missed .shot-rim{animation:shot-rattle .25s linear}
+@keyframes shot-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shot-flash{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.8)}}
+@keyframes shot-verdict{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shot-net{50%{transform:scaleY(1.35)}100%{transform:scaleY(1)}}
+@keyframes shot-rattle{25%,75%{transform:translateX(-2px)}50%{transform:translateX(2px)}}
+@media(prefers-reduced-motion:reduce){.shot-replay,.shot-flash,.shot-verdict,.shot-net,.shot-rim,.shot-athlete{animation:none!important}.shot-verdict{opacity:1}.shot-ball{display:none}}
+
+.shot-landed .shot-flash{animation:shot-flash .5s ease-out both}.shot-landed .shot-verdict{animation:shot-verdict .3s ease-out forwards}
