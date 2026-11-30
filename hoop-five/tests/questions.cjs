@@ -5,7 +5,7 @@ const lines=fs.readFileSync(path.join(root,'data/all_seasons.csv'),'utf8').trim(
 function parse(line){const result=[];let cell='',inside=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(inside&&line[i+1]==='"'){cell+='"';i++}else inside=!inside}else if(c===','&&!inside){result.push(cell);cell=''}else cell+=c}result.push(cell);return result}
 
 const header=parse(lines.shift());const rows=lines.map(line=>Object.fromEntries(parse(line).map((value,i)=>[header[i],value])));
-const ctx=vm.createContext({});vm.runInContext(fs.readFileSync(path.join(root,'dist/questions.js'),'utf8'),ctx);
+const ctx=vm.createContext({});vm.runInContext(fs.readFileSync(path.join(root,'../docs/questions.js'),'utf8'),ctx);
 const bank=JSON.parse(vm.runInContext('JSON.stringify(yearQuestionBank)',ctx));
 const usedFacts=new Set(),prompts=new Set();let count=0;
 for(const [tier,pool] of bank.entries()){

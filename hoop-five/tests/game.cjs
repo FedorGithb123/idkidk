@@ -7,10 +7,10 @@ class Clock extends Date {
   static now() { return now; }
 }
 const elements = new Map(), storage = new Map();
-function element() { return { innerHTML: '', textContent: '', dataset: {}, setAttribute() {}, classList: { toggle() {} }, style: {}, showModal() {}, close() {} }; }
+function element() { return { innerHTML: '', textContent: '', dataset: {}, addEventListener() {}, setAttribute() {}, classList: { toggle() {} }, style: {}, showModal() {}, close() {} }; }
 const context = {
-  Date: Clock, Math, JSON, String, Number, Infinity, setInterval() {}, requestAnimationFrame() {}, TextEncoder, crypto: require('node:crypto').webcrypto,
-  location: { origin: 'http://localhost:3000' }, navigator: {},
+  Date: Clock, Math, JSON, String, Number, Infinity, setInterval() {}, requestAnimationFrame() {},
+  location: { href: 'http://localhost:3000/hoop-five/?preview=1' }, navigator: {},
   localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
   document: {
     addEventListener() {},
@@ -19,8 +19,8 @@ const context = {
   },
 };
 vm.createContext(context);
-const source = fs.readFileSync(require('node:path').join(__dirname, '../dist/app.js'), 'utf8').replace(/const ownerKeyHash='[^']+'/, "const ownerKeyHash='" + require('node:crypto').createHash('sha256').update('test-owner-secret').digest('hex') + "'");
-vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../dist/questions.js'), 'utf8'), context);
+const source = fs.readFileSync(require('node:path').join(__dirname, '../../docs/app.js'), 'utf8');
+vm.runInContext(fs.readFileSync(require('node:path').join(__dirname, '../../docs/questions.js'), 'utf8'), context);
 vm.runInContext(source, context);
 const run = text => vm.runInContext(text, context);
 assert.equal(run('view'), 'home');
@@ -136,53 +136,49 @@ assert.equal(run('state.index'), 1);
 assert.equal(elements.get('questionTimer').textContent, '15');
 now+=5000;run('setup("easy");setup("daily")');
 assert.equal(elements.get('questionTimer').textContent, '10');
-const before=run('JSON.stringify(state)');
-assert.equal(run('ownerResetFrom(0)'), false);
-assert.equal(run('JSON.stringify(state)'), before);
 now+=10000;run('tick()');
 assert.equal(run('state.answers[1]'), -1);
 finish();
 assert.equal(run('score()'), 3);
 const seasonBeforeReset=JSON.parse(run('JSON.stringify(stats)'));
-(async()=>{
- assert.equal(await run('unlockOwner("wrong-key")'), false);
- assert.equal(run('ownerResetFrom(0)'), false);
- assert.equal(await run('unlockOwner("test-owner-secret")'), true);
- assert.equal(run('ownerResetFrom(1)'), true);
- assert.equal(run('state.index'), 1);
- assert.equal(run('state.answers.length'), 1);
- assert.equal(run('state.answers[0]'), -1);
- assert.equal(elements.get('questionTimer').textContent, '15');
- assert.equal(run('stats.played'), seasonBeforeReset.played-1);
- assert.equal(run('stats.total'), seasonBeforeReset.total-3);
- finish();
- assert.equal(run('stats.played'), seasonBeforeReset.played);
- assert.equal(run('stats.total'), seasonBeforeReset.total+1);
- assert.equal(run('ownerResetFrom(0)'), true);
- assert.equal(run('state.answers.length'), 0);
- assert.equal(run('state.deadlines.length'), 1);
- assert.equal(elements.get('questionTimer').textContent, '15');
- run('ownerUnlocked=false');
- assert.equal(run('ownerResetFrom(0)'), false);
- assert.ok(!source.includes('resetToday'));
- run('showHome()');
- assert.equal(run('view'),'home');
- assert.equal(elements.get('homeView').hidden,false);
- assert.equal(elements.get('gameView').hidden,true);
- assert.equal(elements.get('homeNav').hidden,false);
- assert.match(elements.get('dailyPlay').textContent,/Continue daily/);
- const savedDeadline=run('state.deadlines[0]');
- now+=5000;run('tick()');
- assert.equal(run('view'),'home');
- assert.equal(run('state.deadlines[0]'),savedDeadline);
- run('setup()');assert.equal(elements.get('questionTimer').textContent,'10');
- run('showHome()');
- assert.equal(elements.get('archivePanel').hidden,true);
- elements.get('archiveToggle').onclick();
- assert.equal(elements.get('archivePanel').hidden,false);
- assert.equal(run('view'),'home');
- elements.get('archiveToggle').onclick();
- assert.equal(elements.get('archivePanel').hidden,true);
- console.log('PASS: homepage starts without a timer, focused game view, return-home navigation, resumable deadlines, and browsing archive without starting a game.');
- console.log('PASS: 15-second deadlines, late submissions rejected, timeout scoring, reload/mode-switch persistence, private-key validation, locked reset controls, and score/streak correction after resets.');
-})().catch(error=>{console.error(error);process.exitCode=1});
+run('showHome()');
+elements.get('ownerBtn').onclick();
+assert.match(elements.get('modalContent').innerHTML, /Reset from this question/);
+run("$('resetQuestion').value = '1'");
+elements.get('resetOne').onclick();
+assert.equal(run('state.index'), 1);
+assert.equal(run('state.answers.length'), 1);
+assert.equal(run('state.answers[0]'), -1);
+assert.equal(elements.get('questionTimer').textContent, '15');
+assert.equal(run('stats.played'), seasonBeforeReset.played-1);
+assert.equal(run('stats.total'), seasonBeforeReset.total-3);
+finish();
+assert.equal(run('stats.played'), seasonBeforeReset.played);
+assert.equal(run('stats.total'), seasonBeforeReset.total+1);
+run('showHome()');
+elements.get('ownerBtn').onclick();
+elements.get('resetAll').onclick();
+assert.equal(run('state.answers.length'), 0);
+assert.equal(run('state.deadlines.length'), 1);
+assert.equal(elements.get('questionTimer').textContent, '15');
+assert.ok(!source.includes('resetToday'));
+run('showHome()');
+assert.equal(run('view'),'home');
+assert.equal(elements.get('homeView').hidden,false);
+assert.equal(elements.get('gameView').hidden,true);
+assert.equal(elements.get('homeNav').hidden,false);
+assert.match(elements.get('dailyPlay').textContent,/Continue daily/);
+const savedDeadline=run('state.deadlines[0]');
+now+=5000;run('tick()');
+assert.equal(run('view'),'home');
+assert.equal(run('state.deadlines[0]'),savedDeadline);
+run('setup()');assert.equal(elements.get('questionTimer').textContent,'10');
+run('showHome()');
+assert.equal(elements.get('archivePanel').hidden,true);
+elements.get('archiveToggle').onclick();
+assert.equal(elements.get('archivePanel').hidden,false);
+assert.equal(run('view'),'home');
+elements.get('archiveToggle').onclick();
+assert.equal(elements.get('archivePanel').hidden,true);
+console.log('PASS: homepage starts without a timer, focused game view, return-home navigation, resumable deadlines, and browsing archive without starting a game.');
+console.log('PASS: 15-second deadlines, late submissions rejected, timeout scoring, reload/mode-switch persistence, keyless reset controls, and score/streak correction after resets.');
