@@ -170,6 +170,15 @@ context.location.href = 'http://localhost:3000/hoop-five/#result=daily,2026-10-2
 const endOfGameLink = elements.get('resultLink');
 assert.match(endOfGameLink.href, /^http:\/\/localhost:3000\/hoop-five\/#result=/);
 assert.equal(endOfGameLink.textContent, endOfGameLink.href);
+const shareOptions = elements.get('shareOptions');
+assert.equal(shareOptions.hidden, true);
+elements.get('share').onclick();
+assert.equal(shareOptions.hidden, false);
+const messagesBody = decodeURIComponent(elements.get('shareMessages').href.split('body=')[1]);
+assert.ok(messagesBody.includes(endOfGameLink.href));
+assert.equal(new URL(elements.get('shareWhatsApp').href).searchParams.get('text'), messagesBody);
+assert.equal(new URL(elements.get('shareSnapchat').href).searchParams.get('link'), endOfGameLink.href);
+
 const savedProgress = JSON.stringify([...storage]);
 run('showSharedResult()');
 const sharedResult = elements.get('modalContent').innerHTML;
