@@ -4,7 +4,7 @@ const path = require('node:path');
 
 const source = path.join(__dirname, '../../docs');
 const output = path.join(__dirname, '../dist');
-const assets = ['questions.js', 'app.js', 'shots.css'];
+const assets = ['questions.js', 'app.js'];
 let html = readFileSync(path.join(source, 'index.html'), 'utf8');
 
 mkdirSync(output, { recursive: true });

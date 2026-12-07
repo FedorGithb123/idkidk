@@ -20,12 +20,12 @@ For the separate Sites deployment, run `node scripts/build-site.cjs` from `hoop-
 
 Practice draws from the expanded bank and can repeat questions. Daily challenges follow the year-long sequence. See data/SOURCES.md for sources and generation details. To run the game-flow checks, use `node tests/game.cjs`.
 
-## Question timer and reset controls
+## Question timer
 
 Every question has a 15-second shot clock. If time expires before the answer is locked in, it counts as incorrect and the correct answer is revealed. The player can then continue. Deadlines are saved, so refreshing, closing the tab, or switching modes does not restart the current question's clock.
 
-To reset your progress, open **Owner controls** in the footer. Choose a question to clear that answer and all following answers, or reset the entire active quiz. A reset provides a new 15-second timer and removes a completed daily game's contribution from stats before replay, preventing double-counting. Resets affect only the progress saved in the current browser.
-
 ## Homepage and play screen
 
-The app opens on a homepage with a daily challenge button, practice levels, past-quiz picker, daily statistics, instructions, and owner controls. Starting a quiz opens a focused play screen containing progress, the question, shot clock, answers, and a Home button. Browsing the homepage or the archive picker does not start a new question timer. After a question has started, its original deadline continues if you return Home; resume the quiz to continue your saved game. Today's completed daily game is available through “View today’s results.” Owner resets are accessed from the homepage and return you to the active quiz after resetting.
+The app opens on a homepage with a daily challenge button, practice levels, past-quiz picker, daily statistics, and instructions. Starting a quiz opens a focused play screen containing progress, the question, shot clock, answers, and a Home button. Browsing the homepage or the archive picker does not start a new question timer. After a question has started, its original deadline continues if you return Home; resume the quiz to continue your saved game. Today's completed daily game is available through “View today’s results.”
+
+The results screen displays the result URL alongside **Share my score** and **Copy result link**. The link shows the score and correct/incorrect tiles without revealing the answers.
